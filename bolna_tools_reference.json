@@ -1,0 +1,46 @@
+{
+  "note": "Use the exact custom HTTP function-tool schema and variable interpolation syntax supported by the Bolna dashboard/API version in your account. This is a field-mapping reference, not a guaranteed import-ready agent payload.",
+  "functions": [
+    {
+      "name": "get_order_by_phone",
+      "description": "After the caller confirms they are the named customer, look up the order associated with the phone number of the current call. Do not disclose order details before identity confirmation.",
+      "method": "POST",
+      "url": "https://YOUR_PUBLIC_HTTPS_HOST/api/orders/lookup",
+      "headers": {
+        "Authorization": "Bearer YOUR_BOLNA_FUNCTION_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "phone_number": "MAP_TO_BOLNA_CURRENT_CALL_RECIPIENT_NUMBER"
+      }
+    },
+    {
+      "name": "confirm_order",
+      "description": "Confirm an order only after the customer explicitly says yes. Requires the order_id and same phone number returned/used for lookup.",
+      "method": "POST",
+      "url": "https://YOUR_PUBLIC_HTTPS_HOST/api/orders/confirm",
+      "headers": {
+        "Authorization": "Bearer YOUR_BOLNA_FUNCTION_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "order_id": "MAP_TO_LOOKUP_RESULT_ORDER_ID",
+        "phone_number": "MAP_TO_BOLNA_CURRENT_CALL_RECIPIENT_NUMBER"
+      }
+    },
+    {
+      "name": "cancel_order",
+      "description": "Cancel an order only after the customer explicitly asks to cancel. Requires the order_id and same phone number returned/used for lookup.",
+      "method": "POST",
+      "url": "https://YOUR_PUBLIC_HTTPS_HOST/api/orders/cancel",
+      "headers": {
+        "Authorization": "Bearer YOUR_BOLNA_FUNCTION_TOKEN",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "order_id": "MAP_TO_LOOKUP_RESULT_ORDER_ID",
+        "phone_number": "MAP_TO_BOLNA_CURRENT_CALL_RECIPIENT_NUMBER"
+      }
+    }
+  ]
+}
