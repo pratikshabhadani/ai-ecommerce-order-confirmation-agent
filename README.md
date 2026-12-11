@@ -1,112 +1,166 @@
-# Order Confirmation Voice Agent — backend starter
+# AI-Powered E-commerce Order Confirmation Voice Agent
 
-Backend: FastAPI + SQLite. Bolna handles the call and speech. The backend owns order data and status changes.
+An AI-powered voice agent that handles e-commerce order confirmation and cancellation through natural phone conversations.
 
-## Included
-- 10 sample orders (`ORD1001`–`ORD1010`)
-- Unique phone number per order
-- Lookup endpoint
-- Confirm/cancel endpoints
-- E.164 phone normalization
-- Bearer-token authentication for all order endpoints
-- Conditional `pending`-only updates
-- Audit table for status changes
-- Hindi agent prompt and Bolna function-tool field-mapping reference
+Built using **Bolna, Python, FastAPI, and SQLite**.
 
-## 1. Run locally (Windows PowerShell)
+## Project Overview
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
+This project automates the order confirmation conversation between an e-commerce business and its customers using an AI voice agent.
+
+The agent communicates with customers in Hindi/Hinglish, verifies their identity, retrieves order details, and processes their confirmation or cancellation through a backend API.
+
+## Key Features
+
+- AI-powered voice conversations using Bolna.
+- Registered phone number collection and order lookup.
+- Customer identity verification before disclosing order details.
+- Order confirmation and cancellation.
+- FastAPI backend with authenticated endpoints.
+- SQLite database for order storage.
+- Phone number validation and E.164 normalization.
+- Protection against unauthorized or conflicting order updates.
+- Order event history for tracking status changes.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend development |
+| FastAPI | REST API |
+| SQLite | Order database |
+| Bolna | AI voice agent |
+| Uvicorn | API server |
+| Pytest | Backend testing |
+
+## System Architecture
+
+```text
+       Customer
+          |
+          v
+    Bolna Voice Agent
+          |
+          v
+      FastAPI Backend
+          |
+          v
+      SQLite Database
+          |
+          v
+   Order Status Updated
 ```
 
-Edit `.env` and set `BOLNA_FUNCTION_TOKEN` to a long random secret. Keep it private.
+## How It Works
 
-## 2. Set your test phone number
+1. The customer provides their registered phone number.
+2. The voice agent retrieves the corresponding order.
+3. The agent verifies the customer's identity.
+4. After successful verification, it shares the product and price.
+5. The customer chooses to confirm or cancel.
+6. The agent calls the appropriate backend endpoint.
+7. The backend validates the order ID and phone number.
+8. SQLite updates the order status.
 
-Open `seed_db.py`. Replace `TEST_PHONE_NUMBER` with the exact number you will enter in Bolna's **Get a call from agent** screen, in international format, e.g. `+91XXXXXXXXXX`.
+## Order Statuses
 
-Do not share your phone number in this project chat. Put it only in your local file.
+- `pending`
+- `confirmed`
+- `cancelled`
 
-Then run:
+Only pending orders can transition to confirmed or cancelled.
 
-```powershell
+## API Endpoints
+
+All order endpoints require Bearer token authentication.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Health check |
+| POST | `/api/orders/lookup` | Find an order by phone number |
+| POST | `/api/orders/confirm` | Confirm an order |
+| POST | `/api/orders/cancel` | Cancel an order |
+
+## Local Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/pratikshabhadani/ai-ecommerce-order-confirmation-agent.git
+cd ai-ecommerce-order-confirmation-agent
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Set a private value for `BOLNA_FUNCTION_TOKEN` in `.env`.
+
+Never publish `.env` or share the token.
+
+### 5. Initialize sample data
+
+```bash
+set -a
+source .env
+set +a
 python seed_db.py
 ```
 
-The first order (ORD1001) is assigned to your test number. The other nine are sample data.
+### 6. Start the backend
 
-## 3. Start the backend
-
-```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+```bash
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Check `http://127.0.0.1:8000/health`.
+Health check:
 
-The Bolna cloud cannot call localhost. Before connecting Bolna, deploy this API to a public HTTPS host or use a secure HTTPS tunnel for development. Do not expose the database file.
+`http://127.0.0.1:8000/health`
 
-## 4. Configure Bolna HTTP function tools
+## Testing
 
-Read `bolna_tools_reference.json`. Create three HTTP function tools in Bolna:
-- `get_order_by_phone` → `POST /api/orders/lookup`
-- `confirm_order` → `POST /api/orders/confirm`
-- `cancel_order` → `POST /api/orders/cancel`
+Run the backend tests:
 
-All three need header:
-`Authorization: Bearer <same BOLNA_FUNCTION_TOKEN>`
-
-**Important:** The JSON file deliberately marks the recipient-number mapping as a placeholder. In Bolna's tool editor, map it to the actual recipient number variable available in your account's live-call context. Do not hardcode your number in the agent prompt. Verify the exact variable name in the dashboard/API config before saving. The backend rejects missing/invalid phone numbers.
-
-The update tools must send both `order_id` and the same call recipient phone number. This prevents an order ID alone from being sufficient to change a record.
-
-## 5. Agent prompt
-
-Use `bolna_agent_prompt_hi.txt` as the system prompt. Set the welcome message in Hindi. Suggested speech configuration from Bolna's official current skill:
-- Hindi STT: Deepgram `nova-3`, language `multi-hi`
-- Hindi TTS: Sarvam, model `bulbul-v2`, voice `meera`
-- LLM example: OpenAI `gpt-4.1-mini`
-- Telephony input/output: use the provider already configured for your Bolna account
-
-Provider and voice availability may depend on your Bolna account and configured credentials. Confirm availability in the dashboard before choosing.
-
-## 6. API contract
-
-All order endpoints require `Authorization: Bearer <token>`.
-
-### Lookup
-`POST /api/orders/lookup`
-```json
-{"phone_number":"+91XXXXXXXXXX"}
+```bash
+python -m pytest -q
 ```
 
-Returns order details only to the authenticated function tool. The agent must not speak them until identity is verified.
+## Demonstration
 
-### Confirm
-`POST /api/orders/confirm`
-```json
-{"order_id":"ORD1001","phone_number":"+91XXXXXXXXXX"}
-```
+The project can be demonstrated through a manually initiated Bolna call while the local FastAPI backend is running and accessible through an HTTPS tunnel.
 
-### Cancel
-`POST /api/orders/cancel`
-```json
-{"order_id":"ORD1001","phone_number":"+91XXXXXXXXXX"}
-```
+The demonstration covers:
 
-Only `pending` can transition to `confirmed` or `cancelled`. Repeating the same action returns `already_in_requested_state`; attempting the opposite action after a completed update returns `conflict`.
+- Phone number collection.
+- Order lookup.
+- Customer identity verification.
+- Order confirmation or cancellation.
+- Database status verification.
 
-## 7. Current limitation / integration gate
+## Security
 
-The Bolna custom tool configuration must pass the current call's recipient phone number to `phone_number`. The dashboard may expose it through a built-in call variable or through call/user data. Confirm the exact supported variable mapping in your Bolna function-tool editor. The project intentionally does not guess that variable name.
+- API endpoints use Bearer token authentication.
+- Order updates require both order ID and registered phone number.
+- Customer details are not disclosed before identity verification.
+- Environment secrets and local database files should not be committed to GitHub.
 
-Also confirm that the "Get a call from agent" flow in your workspace executes custom function tools during live calls. A successful live call test should show the tool execution and its HTTP response in Bolna logs.
+## Project Status
 
-## 8. Safety
-- Never put Bolna API keys in the system prompt.
-- Never reveal order details before confirming the person is the named customer.
-- Do not call confirm/cancel on vague speech.
-- Do not claim success until the tool returns success.
-- Cancelled rows are retained.
+The backend tests pass, and the manual order confirmation flow has been successfully tested.
+
+**Developed as an AI-powered e-commerce order management project.**
