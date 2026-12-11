@@ -10,6 +10,8 @@ This project automates the order confirmation conversation between an e-commerce
 
 The agent communicates with customers in Hindi/Hinglish, verifies their identity, retrieves order details, and processes their confirmation or cancellation through a backend API.
 
+Bolna Voice Agent Link: https://bolna.ai/a/94790598-7e2b-43a4-b3ff-553620b411fd 
+
 ## Key Features
 
 - AI-powered voice conversations using Bolna.
