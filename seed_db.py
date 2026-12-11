@@ -8,10 +8,10 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 # Replace TEST_PHONE_NUMBER with the phone number you enter in Bolna's
 # "Get a call from agent" screen. Keep the leading +91.
 orders = [
-    ("ORD1001", "Aarav Sharma", "+916205215624", "Wireless Earbuds", 149900, "INR", "pending"),
-    ("ORD1002", "Saksham Bhadani", "+917992428917", "Smart Watch", 329900, "INR", "pending"),
-    ("ORD1003", "Madhu Devi", "+919835250891", "Bluetooth Speaker", 219900, "INR", "pending"),
-    ("ORD1004", "Sanjay Kumar", "+919431208208", "Power Bank", 99900, "INR", "pending"),
+    ("ORD1001", "Aarav Sharma", "+916205217824", "Wireless Earbuds", 149900, "INR", "pending"),
+    ("ORD1002", "Saksham Bhadani", "+917945628917", "Smart Watch", 329900, "INR", "pending"),
+    ("ORD1003", "Madhu Devi", "+919835743891", "Bluetooth Speaker", 219900, "INR", "pending"),
+    ("ORD1004", "Sanjay Kumar", "+919435638208", "Power Bank", 99900, "INR", "pending"),
     ("ORD1005", "Vivaan Kumar", "+919999999991", "Phone Case", 49900, "INR", "pending"),
     ("ORD1006", "Ira Patel", "+919999999992", "USB-C Charger", 79900, "INR", "pending"),
     ("ORD1007", "Reyansh Das", "+919999999993", "Wireless Mouse", 89900, "INR", "pending"),
